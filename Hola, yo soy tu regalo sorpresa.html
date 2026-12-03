@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu regalo sorpresa 🎁</title>
+<style>
+:root{--bg:#fff4e0;--fg:#2b1d3a;--card:#ffffff;--accent:#ff4d6d;--accent2:#7b2cbf;--muted:#6b5b7b;--bar:#eadcf5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1226;--fg:#fbeaff;--card:#2a1c3a;--accent:#ff6b8b;--accent2:#b66dff;--muted:#bba6cc;--bar:#3a2850;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1226;--fg:#fbeaff;--card:#2a1c3a;--accent:#ff6b8b;--accent2:#b66dff;--muted:#bba6cc;--bar:#3a2850;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Trebuchet MS",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow-x:hidden}
+main{width:100%;max-width:440px;padding:20px;text-align:center;position:relative;z-index:2}
+.screen{display:none;animation:pop .4s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+h1{font-size:2rem;margin:.3em 0;line-height:1.1}
+p{color:var(--muted);margin:.4em 0 1em}
+.gift{font-size:7rem;display:inline-block;animation:shake 1.6s infinite;cursor:pointer;user-select:none}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-12deg) scale(1.05)}80%{transform:rotate(12deg) scale(1.05)}85%{transform:rotate(-8deg)}90%{transform:rotate(8deg)}}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:14px 26px;margin:6px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:none}
+button.alt{background:var(--accent2)}
+button.ghost{background:transparent;color:var(--muted);box-shadow:none;border:2px dashed var(--muted);font-size:.9rem}
+input{font:inherit;padding:12px 16px;border-radius:999px;border:2px solid var(--accent2);background:var(--card);color:var(--fg);width:80%;text-align:center;margin-bottom:8px}
+.bar{height:22px;background:var(--bar);border-radius:99px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.small{font-size:.8rem}
+.flip{perspective:900px;margin:16px auto;width:100%;height:210px;cursor:pointer}
+.inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip.f .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;background:var(--card);border:3px solid var(--accent2);padding:18px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.face.back{transform:rotateY(180deg);border-color:var(--accent)}
+.face b{font-size:1.4rem}
+.face span{color:var(--muted);font-size:.9rem;margin-top:4px}
+.meter{font-size:.85rem;margin-top:14px}
+#c{position:fixed;inset:0;pointer-events:none;z-index:1}
+#toast{min-height:2.6em;color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+
+<section class="screen on" id="s1">
+  <div class="gift" id="gift">🎁</div>
+  <h1>¡Hola! Yo soy tu regalo sorpresa</h1>
+  <p>Estuve esperándote dentro de esta tarjetita. Toca para abrirme.</p>
+  <input id="nm" placeholder="¿Cómo te llamas? (opcional)" maxlength="20">
+  <br><button id="open">Abrir regalo 🎉</button>
+  <div class="small">*Sin garantía de felicidad</div>
+</section>
+
+<section class="screen" id="s2">
+  <h1 id="ld">Escaneando tarjeta…</h1>
+  <p id="ldsub">Calculando el valor de tu regalo</p>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="pct" style="font-weight:700">0%</div>
+  <button class="alt" id="tap">¡Toca rápido para acelerar! ⚡</button>
+</section>
+
+<section class="screen" id="s3">
+  <h1 id="ttl">¡Sorpresa!</h1>
+  <p>Toca la tarjeta para voltearla</p>
+  <div class="flip" id="flip"><div class="inner">
+    <div class="face"><span>TARJETA DE PRESENTACIÓN</span><b>Tu regalo soy yo 😎</b><span>Director General de Compañía Agradable, S.A.</span><span>📞 Llámame cuando quieras un café (que tú pagas)</span></div>
+    <div class="face back"><span>VALOR DEL REGALO</span><b>$0.00 MXN</b><span>Vale por: 1 abrazo, 1 chiste malo y mi eterna amistad.</span><span>Válido hasta que me caigas mal. No acumulable.</span></div>
+  </div></div>
+  <div id="toast"></div>
+  <button id="more">Quiero otro regalo 🙄</button>
+  <button class="alt" id="ret">Devolver regalo</button>
+  <button class="ghost" id="again">Volver a empezar</button>
+  <div class="meter" id="meter">Nivel de decepción: 0%</div>
+</section>
+
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var name='';
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$(id).classList.add('on')}
+
+// Confetti
+var cv=$('c'),cx=cv.getContext('2d'),parts=[],raf=0;
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function boom(n){
+  var cols=['#ff4d6d','#7b2cbf','#ffd60a','#06d6a0','#4cc9f0'];
+  for(var i=0;i<(n||120);i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-2,r:4+Math.random()*5,c:cols[i%5],l:120+Math.random()*60});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(function(p){return p.l>0});
+  parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r*1.6)});
+  raf=parts.length?requestAnimationFrame(loop):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+// Pantalla 1
+$('gift').onclick=$('open').onclick=function(){
+  name=$('nm').value.trim();
+  show('s2');startLoad();
+};
+
+// Pantalla 2: carga tramposa
+var pct=0,msgs=[
+ 'Escaneando tarjeta…','Verificando que seas digno…','Envolviendo regalo virtualmente…',
+ 'Quitándole el precio…','Negociando con el presupuesto…','Casi, casi…'];
+var timer,stuck=false;
+function startLoad(){
+  pct=0;stuck=false;set(0);
+  clearInterval(timer);
+  timer=setInterval(function(){
+    if(pct<99){pct+=Math.random()*4;if(pct>99)pct=99;set(pct)}
+    else if(!stuck){stuck=true;$('ld').textContent='Se atoró en 99%… 😬';$('ldsub').textContent='Ayúdame tocando el botón'}
+  },300);
+}
+function set(v){
+  v=Math.floor(v);$('fill').style.width=v+'%';$('pct').textContent=v+'%';
+  var i=Math.min(msgs.length-1,Math.floor(v/18));
+  if(!stuck)$('ld').textContent=msgs[i];
+}
+$('tap').onclick=function(){
+  if(pct>=99&&stuck){
+    pct=100;set(100);clearInterval(timer);
+    setTimeout(reveal,400);
+  }else{pct=Math.min(98,pct+6);set(pct)}
+};
+
+// Pantalla 3
+var n=0,dec=0;
+var more=[
+ '“Otro regalo”: error 404, presupuesto no encontrado.',
+ 'Ya viste la tarjeta. Es lo que hay. 😌',
+ 'Te daría otro, pero mi cartera está en huelga.',
+ 'Este regalo ya viene con el mejor amigo incluido: yo.',
+ 'Insistes demasiado. Eso es ambición, y me gusta.'];
+var rets=[
+ 'Devolución rechazada: el recibo se lo comió el perro.',
+ 'Formulario de reembolso: llena 47 páginas. Empieza ya.',
+ 'Tu solicitud fue enviada a /dev/null ✅',
+ 'Garantía válida solo con una sonrisa. Sonríe. 😁'];
+function reveal(){
+  show('s3');boom(160);
+  $('ttl').textContent=name?('¡Sorpresa, '+name+'!'):'¡Sorpresa!';
+  $('toast').textContent='';
+}
+function meter(){dec=Math.min(100,dec+13);$('meter').textContent='Nivel de decepción: '+dec+'% '+(dec>=100?'(¡récord! 🏆)':'')}
+$('flip').onclick=function(){this.classList.toggle('f')};
+$('more').onclick=function(){
+  $('toast').textContent=more[n%more.length];n++;meter();
+  if(n>=3){
+    var b=$('more');
+    b.onmouseenter=b.ontouchstart=function(){
+      b.style.transform='translate('+(Math.random()*160-80)+'px,'+(Math.random()*60-30)+'px)';
+    };
+  }
+  if(n===5)boom(80);
+};
+var r=0;
+$('ret').onclick=function(){$('toast').textContent=rets[r%rets.length];r++;meter()};
+$('again').onclick=function(){
+  n=0;r=0;dec=0;$('meter').textContent='Nivel de decepción: 0%';
+  var b=$('more');b.onmouseenter=b.ontouchstart=null;b.style.transform='';
+  $('flip').classList.remove('f');$('ld').textContent='Escaneando tarjeta…';$('ldsub').textContent='Calculando el valor de tu regalo';
+  show('s1');
+};
+})();
+</script>
+</body>
+</html>
